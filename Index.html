@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Menal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #ffe6ea;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.2);
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .menal-name {
+            color: #ff3366;
+            font-size: 3rem;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: bold;
+            min-width: 140px;
+        }
+
+        #yesBtn {
+            background: #ff3366;
+            color: white;
+        }
+
+        #yesBtn:hover {
+            background: #ff1a4d;
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background: #666;
+            color: white;
+            position: relative;
+        }
+
+        .hidden-message {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #ffe6f0;
+            border-radius: 10px;
+            animation: fadeIn 0.5s;
+        }
+
+        .hidden-message h2 {
+            color: #ff3366;
+            font-size: 2rem;
+        }
+
+        .heart-balloon {
+            position: absolute;
+            font-size: 50px;
+            color: #ff3366;
+            cursor: pointer;
+            z-index: 1;
+            user-select: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(15px, -20px); }
+            50% { transform: translate(-10px, -30px); }
+            75% { transform: translate(-20px, -15px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .menal-name { font-size: 2.5rem; }
+            button { padding: 10px 25px; font-size: 1.1rem; min-width: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Heart balloon -->
+    <div class="heart-balloon" id="heartBalloon">❤️</div>
+    
+    <!-- Main content -->
+    <div class="container">
+        <h1>Will you be my Valentine,</h1>
+        <div class="menal-name">Menal?</div>
+        
+        <div class="buttons">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+        
+        <div class="hidden-message" id="hiddenMessage">
+            <h2>I knew you would say yes! ❤️</h2>
+        </div>
+    </div>
+
+    <script>
+        // Get elements
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const hiddenMessage = document.getElementById('hiddenMessage');
+        const heartBalloon = document.getElementById('heartBalloon');
+        
+        // Balloon movement
+        let balloonX = 50;
+        let balloonY = 50;
+        let speedX = 2;
+        let speedY = 1.8;
+        
+        function moveBalloon() {
+            // Update position
+            balloonX += speedX;
+            balloonY += speedY;
+            
+            // Bounce off edges
+            if (balloonX <= 0 || balloonX >= window.innerWidth - 60) {
+                speedX = -speedX;
+            }
+            if (balloonY <= 0 || balloonY >= window.innerHeight - 60) {
+                speedY = -speedY;
+            }
+            
+            // Apply position
+            heartBalloon.style.left = balloonX + 'px';
+            heartBalloon.style.top = balloonY + 'px';
+            
+            // Continue animation
+            requestAnimationFrame(moveBalloon);
+        }
+        
+        // Start balloon movement
+        moveBalloon();
+        
+        // Make balloon move when clicked
+        heartBalloon.addEventListener('click', function() {
+            // Push balloon in random direction
+            speedX = (Math.random() - 0.5) * 8;
+            speedY = (Math.random() - 0.5) * 8;
+            
+            // Change color briefly
+            this.style.color = '#ff0066';
+            setTimeout(() => {
+                this.style.color = '#ff3366';
+            }, 300);
+        });
+        
+        // Make "No" button move away
+        noBtn.addEventListener('mouseover', function() {
+            const container = document.querySelector('.container');
+            const containerRect = container.getBoundingClientRect();
+            
+            // Calculate random position within container bounds
+            const maxX = containerRect.width - this.offsetWidth - 20;
+            const maxY = containerRect.height - this.offsetHeight - 20;
+            
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            
+            this.style.position = 'absolute';
+            this.style.left = randomX + 'px';
+            this.style.top = randomY + 'px';
+        });
+        
+        // Handle "Yes" button click
+        yesBtn.addEventListener('click', function() {
+            hiddenMessage.style.display = 'block';
+            yesBtn.style.display = 'none';
+            noBtn.style.display = 'none';
+            
+            // Make balloon float away
+            speedX = 0;
+            speedY = -3;
+        });
+        
+        // Also make "No" button move on click
+        noBtn.addEventListener('click', function() {
+            const container = document.querySelector('.container');
+            const containerRect = container.getBoundingClientRect();
+            
+            const maxX = containerRect.width - this.offsetWidth - 20;
+            const maxY = containerRect.height - this.offsetHeight - 20;
+            
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            
+            this.style.position = 'absolute';
+            this.style.left = randomX + 'px';
+            this.style.top = randomY + 'px';
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            // Keep balloon within bounds if it goes off screen
+            if (balloonX > window.innerWidth - 60) {
+                balloonX = window.innerWidth - 60;
+            }
+            if (balloonY > window.innerHeight - 60) {
+                balloonY = window.innerHeight - 60;
+            }
+        });
+    </script>
+</body>
+</html>
